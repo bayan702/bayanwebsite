@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>لوحة الإدارة — بيان</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .admin-wrap { padding: 28px 0 60px; }
+    .admin-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+    .tabs button { border: 1px solid var(--line); background: var(--white); color: var(--navy); padding: 9px 16px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700; }
+    .tabs button.on { background: var(--navy); color: var(--white); border-color: var(--navy); }
+    .panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+    .form-grid { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-grid label { display: block; font-weight: 700; font-size: .92rem; color: var(--navy); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
+    textarea { min-height: 90px; resize: vertical; }
+    .hint { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: middle; }
+    th { color: var(--navy); font-weight: 800; background: #f7f3e8; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .row-actions button { padding: 6px 10px; font-size: .85rem; }
+    .msg { padding: 10px 14px; border-radius: 10px; margin: 0 0 14px; display: none; }
+    .msg.ok { display: block; background: #e8f3ec; color: #1d5a37; border: 1px solid #bfe0cb; }
+    .msg.err { display: block; background: #fbeaea; color: #862a2a; border: 1px solid #efc2c2; }
+    .stat-cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 20px; }
+    .stat { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+    .stat .n { font-size: 1.8rem; font-weight: 800; color: var(--navy); }
+    .stat .l { color: var(--muted); font-size: .9rem; }
+    .bars { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .bars div { flex: 1; background: var(--gold); border-radius: 6px 6px 0 0; min-height: 2px; position: relative; }
+    .bars span { position: absolute; bottom: -22px; inset-inline: 0; text-align: center; font-size: .7rem; color: var(--muted); }
+    .bars b { position: absolute; top: -20px; inset-inline: 0; text-align: center; font-size: .75rem; color: var(--navy); }
+    .bars-wrap { padding-bottom: 26px; }
+    .notice { background: #fff8e6; border: 1px solid #f0dca6; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; color: #6b5414; }
+    .login { max-width: 420px; margin: 60px auto; }
+    .hidden { display: none !important; }
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      th, td { padding: 8px 4px; font-size: .85rem; }
+      table { display: block; overflow-x: auto; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body data-page="admin">
+  <div class="container admin-wrap">
+    <div id="msg" class="msg" role="status"></div>
+
+    <!-- Login -->
+    <section id="view-login" class="login panel hidden">
+      <h2>تسجيل الدخول إلى لوحة الإدارة</h2>
+      <form id="login-form" novalidate>
+        <div class="form-grid">
+          <div class="full"><label for="l-email">البريد الإلكتروني</label><input id="l-email" type="email" autocomplete="username" required></div>
+          <div class="full"><label for="l-pass">كلمة المرور</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+          <div class="full"><button class="btn btn-navy" type="submit" style="width:100%">دخول</button></div>
+        </div>
+      </form>
+      <p class="hint" style="margin-top:14px"><a href="../index.html">← العودة إلى الموقع</a></p>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="view-app" class="hidden">
+      <div class="admin-top">
+        <div>
+          <h1 style="margin:0">لوحة الإدارة</h1>
+          <p class="hint" id="whoami"></p>
+        </div>
+        <div class="row-actions">
+          <a class="btn btn-ghost" href="../index.html" target="_blank" rel="noopener">عرض الموقع</a>
+          <button class="btn btn-ghost" id="btn-logout" type="button">تسجيل الخروج</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button data-tab="services" class="on" type="button">الخدمات</button>
+        <button data-tab="categories" type="button">التصنيفات</button>
+        <button data-tab="pages" type="button">محتوى الصفحات</button>
+        <button data-tab="contact" type="button">التواصل</button>
+        <button data-tab="analytics" type="button">الإحصائيات</button>
+        <button data-tab="account" type="button">الحساب والأمان</button>
+      </div>
+
+      <!-- Services -->
+      <div id="tab-services" class="panel">
+        <div class="admin-top">
+          <h2 style="margin:0">الخدمات</h2>
+          <div class="row-actions">
+            <button class="btn btn-navy" id="svc-new" type="button">إضافة خدمة</button>
+            <button class="btn btn-ghost" id="btn-import" type="button">تحميل الخدمات الافتراضية</button>
+          </div>
+        </div>
+        <p class="hint">تظهر الخدمات حسب ترتيب الرقم داخل كل تصنيف. الخدمة غير المنشورة لا تظهر للزوار.</p>
+        <div id="svc-list"></div>
+        <div id="svc-form-wrap" class="hidden" style="margin-top:22px">
+          <h3 id="svc-form-title">خدمة جديدة</h3>
+          <form id="svc-form" novalidate>
+            <input type="hidden" id="svc-id">
+            <div class="form-grid">
+              <div><label for="svc-title-ar">العنوان بالعربية *</label><input id="svc-title-ar" required></div>
+              <div><label for="svc-title-en">العنوان بالإنجليزية *</label><input id="svc-title-en" dir="ltr" required></div>
+              <div class="full"><label for="svc-desc-ar">الوصف المختصر بالعربية</label><textarea id="svc-desc-ar"></textarea></div>
+              <div class="full"><label for="svc-desc-en">الوصف المختصر بالإنجليزية</label><textarea id="svc-desc-en" dir="ltr"></textarea></div>
+              <div><label for="svc-cat">التصنيف</label><select id="svc-cat"></select></div>
+              <div><label for="svc-sort">الترتيب</label><input id="svc-sort" type="number" min="0" step="1" value="0"></div>
+              <div class="full"><label><input type="checkbox" id="svc-pub" style="width:auto"> منشورة للزوار</label></div>
+              <div class="full row-actions">
+                <button class="btn btn-navy" type="submit">حفظ</button>
+                <button class="btn btn-ghost" type="button" id="svc-cancel">إلغاء</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div id="tab-categories" class="panel hidden">
+        <div class="admin-top">
+          <h2 style="margin:0">التصنيفات</h2>
+          <button class="btn btn-navy" id="cat-new" type="button">إضافة تصنيف</button>
+        </div>
+        <div id="cat-list"></div>
+        <div id="cat-form-wrap" class="hidden" style="margin-top:22px">
+          <h3 id="cat-form-title">تصنيف جديد</h3>
+          <form id="cat-form" novalidate>
+            <input type="hidden" id="cat-slug">
+            <div class="form-grid">
+              <div><label for="cat-ar">الاسم بالعربية *</label><input id="cat-ar" required></div>
+              <div><label for="cat-en">الاسم بالإنجليزية *</label><input id="cat-en" dir="ltr" required></div>
+              <div><label for="cat-sort">الترتيب</label><input id="cat-sort" type="number" min="0" step="1" value="0"></div>
+              <div><label><input type="checkbox" id="cat-pub" style="width:auto"> منشور للزوار</label></div>
+              <div class="full"><label for="cat-imp-ar">الأهمية والفائدة (عربي)</label><textarea id="cat-imp-ar"></textarea></div>
+              <div class="full"><label for="cat-imp-en">الأهمية والفائدة (إنجليزي)</label><textarea id="cat-imp-en" dir="ltr"></textarea></div>
+              <div class="full"><label for="cat-scope-ar">نطاق العمل (عربي)</label><textarea id="cat-scope-ar"></textarea></div>
+              <div class="full"><label for="cat-scope-en">نطاق العمل (إنجليزي)</label><textarea id="cat-scope-en" dir="ltr"></textarea></div>
+              <div class="full"><label for="cat-ben-ar">المستفيدون (عربي)</label><textarea id="cat-ben-ar"></textarea></div>
+              <div class="full"><label for="cat-ben-en">المستفيدون (إنجليزي)</label><textarea id="cat-ben-en" dir="ltr"></textarea></div>
+              <div class="full"><label for="cat-mat-ar">المطلوب منك (عربي)</label><textarea id="cat-mat-ar"></textarea></div>
+              <div class="full"><label for="cat-mat-en">المطلوب منك (إنجليزي)</label><textarea id="cat-mat-en" dir="ltr"></textarea></div>
+              <div class="full hint">هذه النصوص تظهر في صفحة كل خدمة داخل هذا التصنيف. يمكنك تعديلها لاحقاً في أي وقت.</div>
+              <div class="full row-actions">
+                <button class="btn btn-navy" type="submit">حفظ</button>
+                <button class="btn btn-ghost" type="button" id="cat-cancel">إلغاء</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Pages -->
+      <div id="tab-pages" class="panel hidden">
+        <h2>محتوى الصفحات</h2>
+        <p class="hint">كل حقل عربي وإنجليزي منفصل. لا يُترجم النص تلقائياً، لذا عدّل كل لغة بنفسك.</p>
+        <form id="content-form" novalidate><div class="form-grid" id="content-fields"></div>
+          <div class="row-actions" style="margin-top:16px"><button class="btn btn-navy" type="submit">حفظ المحتوى</button></div>
+        </form>
+      </div>
+
+      <!-- Contact -->
+      <div id="tab-contact" class="panel hidden">
+        <h2>معلومات التواصل</h2>
+        <p class="hint">اتركها فارغة إن لم تكن جاهزة، وستظهر رسالة توضيحية للزوار بدلاً من الرابط.</p>
+        <form id="contact-form" novalidate>
+          <div class="form-grid">
+            <div><label for="ct-wa">رقم واتساب (بالصيغة الدولية، مثل 218911234567)</label><input id="ct-wa" dir="ltr" inputmode="numeric"></div>
+            <div><label for="ct-email">البريد الإلكتروني (Gmail)</label><input id="ct-email" type="email" dir="ltr"></div>
+            <div><label for="ct-fb">رابط فيسبوك</label><input id="ct-fb" type="url" dir="ltr"></div>
+            <div><label for="ct-ig">رابط إنستغرام</label><input id="ct-ig" type="url" dir="ltr"></div>
+            <div class="full row-actions"><button class="btn btn-navy" type="submit">حفظ معلومات التواصل</button></div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Analytics -->
+      <div id="tab-analytics" class="panel hidden">
+        <div class="admin-top">
+          <h2 style="margin:0">الإحصائيات (آخر 30 يوماً)</h2>
+          <button class="btn btn-ghost" id="an-refresh" type="button">تحديث</button>
+        </div>
+        <div class="notice">يتم تسجيل الزيارات وعدد النقرات فقط. لا نجمع عناوين IP ولا بيانات شخصية. عدد الزوار الفريدين غير متاح بدقة في هذا النظام.</div>
+        <div class="stat-cards" id="an-cards"></div>
+        <h3>الزيارات اليومية (آخر 14 يوماً)</h3>
+        <div class="bars-wrap"><div class="bars" id="an-bars"></div></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:18px;margin-top:20px">
+          <div><h3>أكثر الصفحات زيارة</h3><div id="an-pages"></div></div>
+          <div><h3>أكثر الخدمات مشاهدة</h3><div id="an-services"></div></div>
+          <div><h3>مصادر الزيارات</h3><div id="an-sources"></div></div>
+        </div>
+      </div>
+
+      <!-- Account -->
+      <div id="tab-account" class="panel hidden">
+        <h2>الحساب والأمان</h2>
+        <form id="pass-form" novalidate>
+          <div class="form-grid">
+            <div class="full"><label for="pw1">كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="pw1" type="password" autocomplete="new-password"></div>
+            <div class="full"><label for="pw2">تأكيد كلمة المرور</label><input id="pw2" type="password" autocomplete="new-password"></div>
+            <div class="full row-actions"><button class="btn btn-navy" type="submit">تغيير كلمة المرور</button></div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

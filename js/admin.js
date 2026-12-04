@@ -69,9 +69,14 @@
   }
   function enter(session) {
     state.session = session;
-    return client().from("user_roles").select("role").eq("user_id", session.user.id).then(function (r) {
-      if (r.error || !r.data || !r.data.length) {
-        msg("هذا الحساب لا يملك صلاحية المدير.", false);
+    return client().rpc("is_admin").then(function (r) {
+      if (r.error) {
+        msg("تعذر التحقق من الصلاحية. التفاصيل: " + r.error.message, false);
+        show("login");
+        return;
+      }
+      if (r.data !== true) {
+        msg("هذا الحساب لا يملك صلاحية المدير. المعرّف: " + session.user.id, false);
         client().auth.signOut();
         show("login");
         return;
